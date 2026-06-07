@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0a0a12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BetManager" />
+  <title>BetManager Pro</title>
+  <link rel="manifest" href="manifest.json" />
+  
+  <!-- آدرس‌ها به پوشه pic تغییر یافت -->
+  <link rel="icon" type="image/png" sizes="192x192" href="pic/logo-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="pic/logo-512.png" />
+  <link rel="apple-touch-icon" href="pic/logo-512.png" />
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="dark-mode">
+
+<!-- ====== SPLASH SCREEN ====== -->
+<div id="splash-screen" class="splash">
+  <div class="splash-logo">
+    <div class="splash-icon">⚽</div>
+    <h1 class="splash-title">BetManager Pro</h1>
+    <p class="splash-sub">مدیریت حرفه‌ای بانکرول</p>
+  </div>
+  <div class="splash-loader"><div class="loader-bar"></div></div>
+</div>
+
+<!-- ====== SETUP WIZARD ====== -->
+<div id="setup-wizard" class="wizard-overlay hidden">
+  <div class="wizard-container">
+    <!-- Progress Steps -->
+    <div class="wizard-progress">
+      <div class="wiz-step active" data-step="1"><span>۱</span><small>رمز</small></div>
+      <div class="wiz-step" data-step="2"><span>۲</span><small>بانکرول</small></div>
+      <div class="wiz-step" data-step="3"><span>۳</span><small>کیف پول</small></div>
+      <div class="wiz-step" data-step="4"><span>۴</span><small>تم</small></div>
+    </div>
+
+    <!-- Step 1: Password -->
+    <div id="wiz-step-1" class="wiz-panel active">
+      <div class="wiz-icon">🔐</div>
+      <h2>رمز عبور</h2>
+      <p>رمز عبور عددی برای حفاظت از اطلاعات خود بسازید</p>
+      <div class="form-group">
+        <label>طول رمز (۴ تا ۸ رقم)</label>
+        <input type="number" id="pin-length" min="4" max="8" value="4" class="input-field" />
+      </div>
+      <div class="pin-dots" id="pin-display"></div>
+      <div class="pin-pad" id="pin-pad"></div>
+      <div class="pin-confirm-area hidden" id="pin-confirm-area">
+        <p class="confirm-label">رمز را تأیید کنید</p>
+        <div class="pin-dots" id="pin-confirm-display"></div>
+      </div>
+    </div>
+
+    <!-- Step 2: Bankroll -->
+    <div id="wiz-step-2" class="wiz-panel">
+      <div class="wiz-icon">💰</div>
+      <h2>بانکرول اولیه</h2>
+      <p>مقدار سرمایه اولیه خود را وارد کنید</p>
+      <div class="form-group">
+        <label>مقدار سرمایه</label>
+        <input type="number" id="initial-bankroll" placeholder="۱۰,۰۰۰,۰۰۰" class="input-field big-input" />
+      </div>
+      <div class="form-group">
+        <label>واحد ارز</label>
+        <div class="currency-selector">
+          <button class="currency-btn active" data-currency="toman">تومان</button>
+          <button class="currency-btn" data-currency="dollar">دلار</button>
+        </div>
+      </div>
+      <button class="btn-primary wiz-next" onclick="wizNext(2)">ادامه</button>
+    </div>
+
+    <!-- Step 3: Wallets -->
+    <div id="wiz-step-3" class="wiz-panel">
+      <div class="wiz-icon">👛</div>
+      <h2>کیف پول‌ها</h2>
+      <p>کیف پول‌های خود را تعریف کنید</p>
+      <div id="wallet-list-setup" class="wallet-setup-list"></div>
+      <div class="add-wallet-form">
+        <input type="text" id="new-wallet-name" placeholder="نام کیف پول" class="input-field" />
+        <button class="btn-secondary" onclick="addWalletSetup()">+ افزودن</button>
+      </div>
+      <button class="btn-primary wiz-next" onclick="wizNext(3)">ادامه</button>
+    </div>
+
+    <!-- Step 4: Theme -->
+    <div id="wiz-step-4" class="wiz-panel">
+      <div class="wiz-icon">🎨</div>
+      <h2>انتخاب تم</h2>
+      <p>ظاهر برنامه را انتخاب کنید</p>
+      <div class="theme-selector">
+        <div class="theme-card dark-card active" onclick="selectTheme('dark')">
+          <div class="theme-preview dark-preview"></div>
+          <span>تاریک</span>
+          <div class="theme-check">✓</div>
+        </div>
+        <div class="theme-card light-card" onclick="selectTheme('light')">
+          <div class="theme-preview light-preview"></div>
+          <span>روشن</span>
+          <div class="theme-check hidden">✓</div>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="finishSetup()">شروع کنید 🚀</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== LOGIN SCREEN ====== -->
+<div id="login-screen" class="login-overlay hidden">
+  <div class="login-card">
+    <div class="login-logo">
+      <span>⚽</span>
+      <h2>BetManager Pro</h2>
+    </div>
+    <p>رمز عبور خود را وارد کنید</p>
+    <div class="pin-dots" id="login-pin-display"></div>
+    <div class="pin-pad" id="login-pin-pad"></div>
+    <p class="pin-error hidden" id="pin-error">رمز اشتباه است!</p>
+  </div>
+</div>
+
+<!-- ====== MAIN APP ====== -->
+<div id="main-app" class="hidden">
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <button class="header-btn" onclick="toggleMenu()">☰</button>
+    <div class="header-title">
+      <span class="header-sport-icon" id="header-sport-icon">⚽</span>
+      <span id="header-title-text">داشبورد</span>
+    </div>
+    <div class="header-actions">
+      <button class="header-btn" onclick="toggleTheme()">🌙</button>
+      <button class="header-btn" onclick="showNotifications()">🔔</button>
+    </div>
+  </header>
+
+  <!-- Side Drawer -->
+  <div id="side-overlay" class="side-overlay hidden" onclick="closeMenu()"></div>
+  <nav id="side-menu" class="side-menu">
+    <div class="menu-user-info">
+      <div class="user-avatar">BM</div>
+      <div>
+        <div class="user-name">BetManager Pro</div>
+        <div class="user-balance" id="menu-balance">بارگذاری...</div>
+      </div>
+    </div>
+    <ul class="menu-items">
+      <li onclick="navigateTo('dashboard')" class="active" id="menu-dashboard"><span>📊</span> داشبورد</li>
+      <li onclick="navigateTo('football')" id="menu-football"><span>⚽</span> فوتبال</li>
+      <li onclick="navigateTo('volleyball')" id="menu-volleyball"><span>🏐</span> والیبال</li>
+      <li onclick="navigateTo('bets')" id="menu-bets"><span>📋</span> همه شرط‌بندی‌ها</li>
+      <li onclick="navigateTo('wallets')" id="menu-wallets"><span>👛</span> کیف پول‌ها</li>
+      <li onclick="navigateTo('analytics')" id="menu-analytics"><span>📈</span> آمار و تحلیل</li>
+      <li onclick="navigateTo('reports')" id="menu-reports"><span>🖨️</span> گزارش‌ها</li>
+      <li onclick="navigateTo('settings')" id="menu-settings"><span>⚙️</span> تنظیمات</li>
+    </ul>
+    <div class="menu-footer">
+      <button class="btn-logout" onclick="lockApp()">🔒 قفل برنامه</button>
+    </div>
+  </nav>
+
+  <!-- Page Content -->
+  <main class="page-content" id="page-content">
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <div id="page-dashboard" class="page active">
+      <!-- Balance Hero -->
+      <div class="balance-hero">
+        <div class="balance-label">کل سرمایه</div>
+        <div class="balance-amount" id="dash-total-capital">۰</div>
+        <div class="balance-currency" id="dash-currency">تومان</div>
+        <div class="balance-change positive" id="dash-net-profit-indicator">+۰ سود خالص</div>
+      </div>
+
+      <!-- Quick Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card green">
+          <div class="stat-value" id="dash-roi">۰٪</div>
+          <div class="stat-label">ROI</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-value" id="dash-win-rate">۰٪</div>
+          <div class="stat-label">نرخ برد</div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-value" id="dash-total-bets">۰</div>
+          <div class="stat-label">کل شرط‌ها</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-value" id="dash-pending">۰</div>
+          <div class="stat-label">در انتظار</div>
+        </div>
+      </div>
+
+      <!-- Financial Cards -->
+      <div class="section-title">خلاصه مالی</div>
+      <div class="financial-cards">
+        <div class="fin-card">
+          <div class="fin-icon">💰</div>
+          <div class="fin-info">
+            <div class="fin-label">سرمایه باقی‌مانده</div>
+            <div class="fin-value" id="dash-remaining">۰</div>
+          </div>
+        </div>
+        <div class="fin-card">
+          <div class="fin-icon">🎯</div>
+          <div class="fin-info">
+            <div class="fin-label">شرط‌های فعال</div>
+            <div class="fin-value" id="dash-active-value">۰</div>
+          </div>
+        </div>
+        <div class="fin-card profit">
+          <div class="fin-icon">📈</div>
+          <div class="fin-info">
+            <div class="fin-label">کل سود</div>
+            <div class="fin-value green" id="dash-total-profit">۰</div>
+          </div>
+        </div>
+        <div class="fin-card loss">
+          <div class="fin-icon">📉</div>
+          <div class="fin-info">
+            <div class="fin-label">کل ضرر</div>
+            <div class="fin-value red" id="dash-total-loss">۰</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Time-based profits -->
+      <div class="section-title">تحلیل زمانی</div>
+      <div class="time-cards">
+        <div class="time-card">
+          <div class="time-label">امروز</div>
+          <div class="time-value" id="dash-today">۰</div>
+        </div>
+        <div class="time-card">
+          <div class="time-label">این هفته</div>
+          <div class="time-value" id="dash-week">۰</div>
+        </div>
+        <div class="time-card">
+          <div class="time-label">این ماه</div>
+          <div class="time-value" id="dash-month">۰</div>
+        </div>
+        <div class="time-card">
+          <div class="time-label">امسال</div>
+          <div class="time-value" id="dash-year">۰</div>
+        </div>
+      </div>
+
+      <!-- Bet Status Overview -->
+      <div class="section-title">وضعیت شرط‌ها</div>
+      <div class="status-overview">
+        <div class="status-item won"><span class="status-count" id="dash-won">۰</span><span>برنده</span></div>
+        <div class="status-item lost"><span class="status-count" id="dash-lost">۰</span><span>بازنده</span></div>
+        <div class="status-item pending"><span class="status-count" id="dash-pending2">۰</span><span>انتظار</span></div>
+        <div class="status-item cancelled"><span class="status-count" id="dash-cancelled">۰</span><span>لغو شده</span></div>
+      </div>
+
+      <!-- Chart: Win/Loss -->
+      <div class="section-title">نمودار سود/ضرر ماهانه</div>
+      <div class="chart-card">
+        <canvas id="monthly-chart" height="200"></canvas>
+      </div>
+
+      <!-- Chart: Capital Growth -->
+      <div class="section-title">رشد سرمایه</div>
+      <div class="chart-card">
+        <canvas id="capital-chart" height="180"></canvas>
+      </div>
+
+      <!-- Recent Bets -->
+      <div class="section-title flex-between">
+        <span>آخرین شرط‌بندی‌ها</span>
+        <button class="see-all-btn" onclick="navigateTo('bets')">همه</button>
+      </div>
+      <div id="recent-bets-list" class="bets-list"></div>
+
+      <!-- FAB Button -->
+      <button class="fab-btn" onclick="openAddBet()">+</button>
+    </div>
+
+    <!-- ===== FOOTBALL PAGE ===== -->
+    <div id="page-football" class="page">
+      <div class="sport-header football-header">
+        <div class="sport-header-content">
+          <div class="sport-icon-big">⚽</div>
+          <div>
+            <h2>فوتبال</h2>
+            <p>جام جهانی و مسابقات بین‌المللی</p>
+          </div>
+        </div>
+        <div class="sport-stats-mini">
+          <div><span id="football-total">۰</span><small>کل</small></div>
+          <div><span id="football-won">۰</span><small>برد</small></div>
+          <div><span id="football-roi">۰٪</span><small>ROI</small></div>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all" onclick="filterBets('football','all',this)">همه</button>
+        <button class="filter-btn" data-filter="pending" onclick="filterBets('football','pending',this)">انتظار</button>
+        <button class="filter-btn" data-filter="won" onclick="filterBets('football','won',this)">برد</button>
+        <button class="filter-btn" data-filter="lost" onclick="filterBets('football','lost',this)">باخت</button>
+      </div>
+      <div id="football-bets-list" class="bets-list"></div>
+      <button class="fab-btn" onclick="openAddBet('football')">+</button>
+    </div>
+
+    <!-- ===== VOLLEYBALL PAGE ===== -->
+    <div id="page-volleyball" class="page">
+      <div class="sport-header volleyball-header">
+        <div class="sport-header-content">
+          <div class="sport-icon-big">🏐</div>
+          <div>
+            <h2>والیبال</h2>
+            <p>مسابقات داخلی و بین‌المللی</p>
+          </div>
+        </div>
+        <div class="sport-stats-mini">
+          <div><span id="volleyball-total">۰</span><small>کل</small></div>
+          <div><span id="volleyball-won">۰</span><small>برد</small></div>
+          <div><span id="volleyball-roi">۰٪</span><small>ROI</small></div>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all" onclick="filterBets('volleyball','all',this)">همه</button>
+        <button class="filter-btn" data-filter="pending" onclick="filterBets('volleyball','pending',this)">انتظار</button>
+        <button class="filter-btn" data-filter="won" onclick="filterBets('volleyball','won',this)">برد</button>
+        <button class="filter-btn" data-filter="lost" onclick="filterBets('volleyball','lost',this)">باخت</button>
+      </div>
+      <div id="volleyball-bets-list" class="bets-list"></div>
+      <button class="fab-btn" onclick="openAddBet('volleyball')">+</button>
+    </div>
+
+    <!-- ===== ALL BETS PAGE ===== -->
+    <div id="page-bets" class="page">
+      <div class="search-bar-wrap">
+        <input type="text" id="search-input" placeholder="جستجوی شرط‌بندی..." class="search-input" oninput="searchBets()" />
+        <span class="search-icon">🔍</span>
+      </div>
+      <div class="filter-bar scroll-filter">
+        <button class="filter-btn active" onclick="applyBetFilter('all',this)">همه</button>
+        <button class="filter-btn" onclick="applyBetFilter('football',this)">⚽ فوتبال</button>
+        <button class="filter-btn" onclick="applyBetFilter('volleyball',this)">🏐 والیبال</button>
+        <button class="filter-btn" onclick="applyBetFilter('won',this)">✅ برنده</button>
+        <button class="filter-btn" onclick="applyBetFilter('lost',this)">❌ بازنده</button>
+        <button class="filter-btn" onclick="applyBetFilter('pending',this)">⏳ انتظار</button>
+        <button class="filter-btn" onclick="applyBetFilter('cancelled',this)">🚫 لغو</button>
+        <button class="filter-btn" onclick="applyBetFilter('today',this)">📅 امروز</button>
+        <button class="filter-btn" onclick="applyBetFilter('week',this)">📅 هفته</button>
+        <button class="filter-btn" onclick="applyBetFilter('month',this)">📅 ماه</button>
+      </div>
+      <div id="all-bets-list" class="bets-list"></div>
+      <button class="fab-btn" onclick="openAddBet()">+</button>
+    </div>
+
+    <!-- ===== WALLETS PAGE ===== -->
+    <div id="page-wallets" class="page">
+      <div class="page-header-actions">
+        <button class="btn-primary" onclick="openAddWalletModal()">+ کیف پول جدید</button>
+      </div>
+      <div id="wallets-list" class="wallets-grid"></div>
+      <!-- Transfer Modal Trigger -->
+      <button class="btn-secondary full-width mt-2" onclick="openTransferModal()">↔️ انتقال بین کیف پول‌ها</button>
+    </div>
+
+    <!-- ===== ANALYTICS PAGE ===== -->
+    <div id="page-analytics" class="page">
+      <div class="section-title">آمار پیشرفته</div>
+      <div class="analytics-grid">
+        <div class="analytics-card"><div class="an-value" id="an-roi">۰٪</div><div class="an-label">ROI</div></div>
+        <div class="analytics-card"><div class="an-value" id="an-winrate">۰٪</div><div class="an-label">نرخ برد</div></div>
+        <div class="analytics-card"><div class="an-value" id="an-avg-odds">۰</div><div class="an-label">میانگین ضریب</div></div>
+        <div class="analytics-card"><div class="an-value" id="an-avg-stake">۰</div><div class="an-label">میانگین شرط</div></div>
+        <div class="analytics-card green"><div class="an-value" id="an-biggest-win">۰</div><div class="an-label">بزرگ‌ترین برد</div></div>
+        <div class="analytics-card red"><div class="an-value" id="an-biggest-loss">۰</div><div class="an-label">بزرگ‌ترین باخت</div></div>
+        <div class="analytics-card"><div class="an-value" id="an-win-streak">۰</div><div class="an-label">طولانی‌ترین سری برد</div></div>
+        <div class="analytics-card"><div class="an-value" id="an-loss-streak">۰</div><div class="an-label">طولانی‌ترین سری باخت</div></div>
+        <div class="analytics-card"><div class="an-value" id="an-gross-profit">۰</div><div class="an-label">سود ناخالص</div></div>
+        <div class="analytics-card"><div class="an-value" id="an-gross-loss">۰</div><div class="an-label">ضرر ناخالص</div></div>
+      </div>
+
+      <div class="section-title">عملکرد ورزشی</div>
+      <div class="sport-performance">
+        <div class="sp-card football-sp">
+          <h4>⚽ فوتبال</h4>
+          <div class="sp-stats">
+            <div><span id="sp-football-bets">۰</span><small>شرط</small></div>
+            <div><span id="sp-football-won">۰</span><small>برد</small></div>
+            <div><span id="sp-football-roi">۰٪</span><small>ROI</small></div>
+          </div>
+        </div>
+        <div class="sp-card volleyball-sp">
+          <h4>🏐 والیبال</h4>
+          <div class="sp-stats">
+            <div><span id="sp-volleyball-bets">۰</span><small>شرط</small></div>
+            <div><span id="sp-volleyball-won">۰</span><small>برد</small></div>
+            <div><span id="sp-volleyball-roi">۰٪</span><small>ROI</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">نمودار Win vs Loss</div>
+      <div class="chart-card">
+        <canvas id="winloss-chart" height="220"></canvas>
+      </div>
+    </div>
+
+    <!-- ===== REPORTS PAGE ===== -->
+    <div id="page-reports" class="page">
+      <div class="report-header">
+        <h3>گزارش‌گیری</h3>
+        <p>گزارش کامل عملکرد بانکرول</p>
+      </div>
+      <div class="report-options">
+        <div class="report-type-btn" onclick="generateReport('full')">
+          <span>📄</span>
+          <div>گزارش کامل</div>
+          <small>همه شرط‌بندی‌ها + آمار</small>
+        </div>
+        <div class="report-type-btn" onclick="generateReport('monthly')">
+          <span>📅</span>
+          <div>گزارش ماهانه</div>
+          <small>ماه جاری</small>
+        </div>
+        <div class="report-type-btn" onclick="generateReport('football')">
+          <span>⚽</span>
+          <div>گزارش فوتبال</div>
+          <small>فقط فوتبال</small>
+        </div>
+        <div class="report-type-btn" onclick="generateReport('volleyball')">
+          <span>🏐</span>
+          <div>گزارش والیبال</div>
+          <small>فقط والیبال</small>
+        </div>
+      </div>
+      <div id="report-preview" class="report-preview hidden">
+        <div class="report-actions">
+          <button class="btn-primary" onclick="printReport()">🖨️ چاپ گزارش</button>
+          <button class="btn-secondary" onclick="closeReport()">بستن</button>
+        </div>
+        <div id="report-content" class="report-content"></div>
+      </div>
+    </div>
+
+    <!-- ===== SETTINGS PAGE ===== -->
+    <div id="page-settings" class="page">
+      <div class="settings-list">
+        <div class="settings-section">
+          <div class="settings-section-title">حساب و امنیت</div>
+          <div class="settings-item" onclick="openChangePinModal()">
+            <span class="si-icon">🔐</span>
+            <div class="si-info"><div class="si-title">تغییر رمز عبور</div><div class="si-sub">تغییر پین عددی</div></div>
+            <span class="si-arrow">›</span>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-section-title">ظاهر و نمایش</div>
+          <div class="settings-item">
+            <span class="si-icon">🌙</span>
+            <div class="si-info"><div class="si-title">حالت تاریک</div></div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="theme-toggle-settings" onchange="toggleThemeFromSettings(this)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-section-title">مالی</div>
+          <div class="settings-item" onclick="openBankrollModal()">
+            <span class="si-icon">💰</span>
+            <div class="si-info"><div class="si-title">ویرایش بانکرول</div><div class="si-sub" id="settings-bankroll-display">بارگذاری...</div></div>
+            <span class="si-arrow">›</span>
+          </div>
+          <div class="settings-item" onclick="openCurrencyModal()">
+            <span class="si-icon">💱</span>
+            <div class="si-info"><div class="si-title">واحد ارز پیش‌فرض</div><div class="si-sub" id="settings-currency-display">تومان</div></div>
+            <span class="si-arrow">›</span>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-section-title">مدیریت ریسک</div>
+          <div class="settings-item">
+            <span class="si-icon">⚠️</span>
+            <div class="si-info"><div class="si-title">هشدار ریسک</div><div class="si-sub">هشدار هنگام تجاوز از حد مجاز</div></div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="risk-toggle" onchange="toggleRisk(this)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="settings-item" id="risk-percent-item" style="display:none">
+            <span class="si-icon">📊</span>
+            <div class="si-info"><div class="si-title">درصد ریسک مجاز</div></div>
+            <input type="number" id="risk-percent-input" value="5" min="1" max="50" class="inline-input" onchange="saveRiskSettings()" />
+            <span>٪</span>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-section-title">API (پیشرفته)</div>
+          <div class="settings-item" onclick="openApiModal()">
+            <span class="si-icon">🔌</span>
+            <div class="si-info"><div class="si-title">تنظیمات API</div><div class="si-sub">اتصال به سرویس خارجی</div></div>
+            <span class="si-arrow">›</span>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-section-title">داده</div>
+          <div class="settings-item" onclick="exportData()">
+            <span class="si-icon">📤</span>
+            <div class="si-info"><div class="si-title">خروجی داده</div><div class="si-sub">دانلود فایل JSON</div></div>
+            <span class="si-arrow">›</span>
+          </div>
+          <div class="settings-item danger" onclick="confirmResetApp()">
+            <span class="si-icon">🗑️</span>
+            <div class="si-info"><div class="si-title">پاک‌کردن همه داده‌ها</div><div class="si-sub">این عمل برگشت‌پذیر نیست</div></div>
+            <span class="si-arrow">›</span>
+          </div>
+        </div>
+        <div class="app-version">BetManager Pro v1.0.0 | Made with ❤️</div>
+      </div>
+    </div>
+
+  </main><!-- end page-content -->
+</div><!-- end main-app -->
+
+<!-- ====== MODALS ====== -->
+
+<!-- Add/Edit Bet Modal -->
+<div id="bet-modal" class="modal-overlay hidden">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3 id="bet-modal-title">افزودن شرط‌بندی</h3>
+      <button class="modal-close" onclick="closeBetModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group half">
+          <label>نوع ورزش</label>
+          <select id="bet-sport" class="input-field" onchange="onSportChange()">
+            <option value="football">⚽ فوتبال</option>
+            <option value="volleyball">🏐 والیبال</option>
+          </select>
+        </div>
+        <div class="form-group half">
+          <label>نوع شرط</label>
+          <select id="bet-type" class="input-field" onchange="onBetTypeChange()">
+            <option value="single">تکی</option>
+            <option value="parlay">ترکیبی</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Single Bet Fields -->
+      <div id="single-bet-fields">
+        <div class="form-group">
+          <label>نام مسابقه</label>
+          <input type="text" id="bet-match" placeholder="مثال: ایران - آرژانتین" class="input-field" />
+        </div>
+        <div class="form-group">
+          <label>تیم/گزینه انتخابی</label>
+          <input type="text" id="bet-selection" placeholder="مثال: ایران، هر دو تیم گل می‌زنند" class="input-field" />
+        </div>
+        <div class="form-group half-row">
+          <div>
+            <label>ضریب</label>
+            <input type="number" id="bet-odds" step="0.01" min="1" placeholder="۱.۸۵" class="input-field" oninput="calcPotentialWin()" />
+          </div>
+          <div>
+            <label>مبلغ شرط</label>
+            <input type="number" id="bet-amount" placeholder="۱۰۰,۰۰۰" class="input-field" oninput="calcPotentialWin()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Parlay Fields -->
+      <div id="parlay-fields" style="display:none">
+        <div id="parlay-legs-container"></div>
+        <button class="btn-secondary small" onclick="addParlayLeg()">+ افزودن مسابقه</button>
+        <div class="parlay-summary">
+          <span>ضریب ترکیبی: </span><strong id="combined-odds">۱.۰۰</strong>
+        </div>
+        <div class="form-group">
+          <label>مبلغ شرط کل</label>
+          <input type="number" id="parlay-amount" placeholder="۱۰۰,۰۰۰" class="input-field" oninput="calcParlayWin()" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group half">
+          <label>ارز</label>
+          <select id="bet-currency" class="input-field" onchange="onBetCurrencyChange()">
+            <option value="toman">تومان</option>
+            <option value="dollar">دلار</option>
+          </select>
+        </div>
+        <div class="form-group half">
+          <label>کیف پول</label>
+          <select id="bet-wallet" class="input-field"></select>
+        </div>
+      </div>
+
+      <!-- Dollar conversion -->
+      <div id="dollar-conv-area" class="dollar-conv hidden">
+        <label>قیمت دلار (تومان)</label>
+        <input type="number" id="dollar-rate" placeholder="۵۵,۰۰۰" class="input-field" oninput="calcDollarConv()" />
+        <div class="conv-result" id="dollar-conv-result"></div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group half">
+          <label>تاریخ مسابقه</label>
+          <input type="date" id="bet-date" class="input-field" />
+        </div>
+        <div class="form-group half">
+          <label>کمیسیون (اختیاری)</label>
+          <input type="number" id="bet-commission" placeholder="۰" class="input-field" oninput="calcPotentialWin()" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>یادداشت</label>
+        <textarea id="bet-notes" placeholder="یادداشت اختیاری..." class="input-field textarea"></textarea>
+      </div>
+
+      <!-- Risk Warning -->
+      <div id="risk-warning" class="risk-warning hidden">
+        <span>⚠️</span>
+        <div id="risk-warning-text">این شرط‌بندی از حد ریسک مجاز شما تجاوز می‌کند!</div>
+      </div>
+
+      <!-- Potential Win Display -->
+      <div class="potential-win-card">
+        <span>سود احتمالی:</span>
+        <strong id="potential-win-display" class="green">۰</strong>
+      </div>
+
+      <input type="hidden" id="bet-edit-id" />
+      <button class="btn-primary full-width" onclick="saveBet()">💾 ذخیره شرط‌بندی</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bet Detail Modal -->
+<div id="bet-detail-modal" class="modal-overlay hidden">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3>جزئیات شرط‌بندی</h3>
+      <button class="modal-close" onclick="closeBetDetailModal()">×</button>
+    </div>
+    <div class="modal-body" id="bet-detail-content"></div>
+  </div>
+</div>
+
+<!-- Add Wallet Modal -->
+<div id="wallet-modal" class="modal-overlay hidden">
+  <div class="modal-sheet small-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3>کیف پول جدید</h3>
+      <button class="modal-close" onclick="closeWalletModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>نام کیف پول</label>
+        <input type="text" id="wallet-name-input" placeholder="مثال: کیف فوتبال" class="input-field" />
+      </div>
+      <div class="form-group">
+        <label>موجودی اولیه</label>
+        <input type="number" id="wallet-balance-input" placeholder="۰" class="input-field" />
+      </div>
+      <div class="form-group">
+        <label>ارز</label>
+        <select id="wallet-currency-input" class="input-field">
+          <option value="toman">تومان</option>
+          <option value="dollar">دلار</option>
+        </select>
+      </div>
+      <input type="hidden" id="wallet-edit-id" />
+      <button class="btn-primary full-width" onclick="saveWallet()">💾 ذخیره</button>
+    </div>
+  </div>
+</div>
+
+<!-- Transfer Modal -->
+<div id="transfer-modal" class="modal-overlay hidden">
+  <div class="modal-sheet small-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3>انتقال بین کیف پول‌ها</h3>
+      <button class="modal-close" onclick="closeTransferModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>از کیف پول</label>
+        <select id="transfer-from" class="input-field"></select>
+      </div>
+      <div class="form-group">
+        <label>به کیف پول</label>
+        <select id="transfer-to" class="input-field"></select>
+      </div>
+      <div class="form-group">
+        <label>مبلغ انتقال</label>
+        <input type="number" id="transfer-amount" placeholder="۰" class="input-field" />
+      </div>
+      <button class="btn-primary full-width" onclick="executeTransfer()">انتقال</button>
+    </div>
+  </div>
+</div>
+
+<!-- Change PIN Modal -->
+<div id="pin-modal" class="modal-overlay hidden">
+  <div class="modal-sheet small-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3>تغییر رمز عبور</h3>
+      <button class="modal-close" onclick="closePinModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>رمز فعلی</label>
+        <input type="password" id="current-pin-input" class="input-field" inputmode="numeric" />
+      </div>
+      <div class="form-group">
+        <label>رمز جدید</label>
+        <input type="password" id="new-pin-input" class="input-field" inputmode="numeric" />
+      </div>
+      <div class="form-group">
+        <label>تکرار رمز جدید</label>
+        <input type="password" id="confirm-pin-input" class="input-field" inputmode="numeric" />
+      </div>
+      <button class="btn-primary full-width" onclick="changePin()">تغییر رمز</button>
+    </div>
+  </div>
+</div>
+
+<!-- API Settings Modal -->
+<div id="api-modal" class="modal-overlay hidden">
+  <div class="modal-sheet small-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3>تنظیمات API</h3>
+      <button class="modal-close" onclick="closeApiModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>API Key</label>
+        <input type="text" id="api-key-input" placeholder="API Key را وارد کنید" class="input-field" />
+      </div>
+      <div class="form-group">
+        <label>API Endpoint</label>
+        <input type="text" id="api-endpoint-input" placeholder="https://api.example.com" class="input-field" />
+      </div>
+      <button class="btn-primary full-width" onclick="saveApiSettings()">ذخیره</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bankroll Edit Modal -->
+<div id="bankroll-modal" class="modal-overlay hidden">
+  <div class="modal-sheet small-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3>ویرایش بانکرول</h3>
+      <button class="modal-close" onclick="closeBankrollModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>بانکرول جدید</label>
+        <input type="number" id="bankroll-edit-input" class="input-field big-input" />
+      </div>
+      <button class="btn-primary full-width" onclick="saveBankroll()">ذخیره</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div id="toast-container" class="toast-container"></div>
+
+<!-- Print area (hidden) -->
+<div id="print-area" class="print-area"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
